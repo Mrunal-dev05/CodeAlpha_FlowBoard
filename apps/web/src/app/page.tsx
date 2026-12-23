@@ -165,7 +165,7 @@ export default function MarketingHomePage() {
                 [
                   ["board", "Synchronized Board"],
                   ["ai", "Grounded AI"],
-                  ["analytics", "Live Analytics"],
+                  ["analytics", "Analytics Snapshot"],
                 ] as const
               ).map(([id, label]) => (
                 <button
@@ -211,7 +211,7 @@ export default function MarketingHomePage() {
           )}
 
           {previewTab === "analytics" && (
-            <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="grid grid-cols-3 gap-3 text-center">\n              <p className="col-span-3 text-xs text-[var(--fb-text-muted)]">Illustrative sample data, not connected to a live workspace.</p>
               {[
                 ["Completion Rate", "84%"],
                 ["Active Blockers", "0"],
@@ -238,7 +238,7 @@ export default function MarketingHomePage() {
               { icon: Columns3, title: "4 Synchronized Views", desc: "Switch seamlessly between Kanban, List, Calendar, and Timeline over a single source of truth." },
               { icon: Sparkles, title: "Gemini AI Intelligence", desc: "Break down goals, extract meeting action items, and monitor deterministic risk scores." },
               { icon: Radio, title: "Real-Time Socket.IO", desc: "Live presence, threaded @mentions, and OCC 409 conflict protection across every room." },
-              { icon: Workflow, title: "BullMQ Automation", desc: "Idempotent Trigger → Condition → Action rules backed by Redis queues and execution logs." },
+              { icon: Workflow, title: "Workflow Automation", desc: "Create idempotent Trigger → Condition → Action rules with execution history. The free demo runs rules inline; durable Redis queues are optional." },
             ].map((item) => (
               <div key={item.title} className="rounded-organic border border-[var(--fb-border)] bg-[var(--fb-bg)] p-6 space-y-3">
                 <item.icon className="h-5 w-5 text-forest dark:text-sage" />
@@ -272,15 +272,15 @@ export default function MarketingHomePage() {
           <Workflow className="h-5 w-5 text-[#8C735D]" />
           <h3 className="font-heading text-xl font-semibold">Workflow Automation</h3>
           <p className="text-sm text-[var(--fb-text-muted)] leading-relaxed">
-            Automate overdue escalations, milestone completions, and manager alerts with Redis + BullMQ workers, exponential backoff retries, and idempotent execution history.
+            Automate overdue escalations, milestone completions, and manager alerts with idempotent execution history. The free hosting profile runs rules inline; persistent Redis workers are optional.
           </p>
         </article>
 
         <article className="rounded-organic border border-[var(--fb-border)] bg-[var(--fb-surface)] p-7 space-y-3">
           <BarChart3 className="h-5 w-5 text-forest dark:text-sage" />
-          <h3 className="font-heading text-xl font-semibold">Live Delivery Analytics</h3>
+          <h3 className="font-heading text-xl font-semibold">Delivery Analytics</h3>
           <p className="text-sm text-[var(--fb-text-muted)] leading-relaxed">
-            Track 14-day burndown trajectories, priority distributions, and per-teammate workload directly from live PostgreSQL records with Redis read-through caching.
+            Track 14-day burndown trajectories, priority distributions, and per-teammate workload from PostgreSQL records, with lightweight in-memory caching in the free demo.
           </p>
         </article>
       </section>
@@ -318,6 +318,9 @@ export default function MarketingHomePage() {
           <h2 className="font-heading text-3xl font-semibold">Simple, transparent pricing</h2>
           <p className="text-sm text-[var(--fb-text-muted)]">
             Start free and scale smoothly as your workspaces grow.
+          </p>
+          <p className="text-xs text-[var(--fb-text-muted)]">
+            Team and Enterprise prices are illustrative; subscriptions and billing are not enabled in this demo.
           </p>
         </div>
 

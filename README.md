@@ -7,7 +7,7 @@ Flowboard is a portfolio/demo-ready, AI-powered collaborative project management
 
 ## Architecture Overview
 - **Frontend (`apps/web`)**: Next.js App Router, React, TypeScript, Tailwind CSS, Lucide React, Socket.IO Client — deployed on **Vercel**.
-- **Backend (`apps/api`)**: Dedicated Node.js + Express + Socket.IO + BullMQ server with Redis caching, Google Gemini AI integration, and graceful `SIGTERM`/`SIGINT` shutdown — deployed on **Render**.
+- **Backend (`apps/api`)**: Dedicated Node.js + Express + Socket.IO API with graceful shutdown, optional Redis/BullMQ durable workers, and Google Gemini integration — deployed on **Render**. The zero-Redis demo profile runs automation inline.
 - **Database (`packages/database`)**: Normalized 22-model PostgreSQL schema managed via Prisma ORM with composite multi-tenant indexes, soft deletes, and Optimistic Concurrency Control (`Task.version`).
 - **Shared Core (`packages/shared`)**: Design tokens, 5-tier RBAC matrix, Zod schemas, fractional Kanban positioning, BFS dependency cycle detection, deterministic Risk Intelligence Engine, and analytics aggregators.
 
