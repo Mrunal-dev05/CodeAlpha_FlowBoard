@@ -275,7 +275,7 @@ export default function MarketingHomePage() {
 
         <section className="border-y border-[var(--fb-border)] bg-[var(--fb-surface)] py-16">
           <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
-            <div className="text-center"><p className="text-[11px] font-bold uppercase tracking-[.18em] text-teal">Illustrative sample scenarios</p><h2 className="mt-2 font-heading text-2xl font-bold sm:text-3xl">Crafted for quiet focus and shipping velocity</h2></div>
+            <div className="text-center"><p className="text-[11px] font-bold uppercase tracking-[.18em] text-teal">Illustrative Sample Scenarios</p><h2 className="mt-2 font-heading text-2xl font-bold sm:text-3xl">Crafted for quiet focus and shipping velocity</h2></div>
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <blockquote className="rounded-2xl border border-[var(--fb-border)] bg-[var(--fb-bg)] p-6"><p className="text-sm leading-relaxed">“Moving our roadmap, sprint board, and weekly summaries into one shared workspace made delivery conversations more focused.”</p><footer className="mt-4 text-xs text-[var(--fb-text-muted)]"><strong>Sample Product Lead</strong> · Illustrative scenario</footer></blockquote>
               <blockquote className="rounded-2xl border border-[var(--fb-border)] bg-[var(--fb-bg)] p-6"><p className="text-sm leading-relaxed">“A clear risk view helps us spot blocked dependencies and unassigned urgent work before a milestone slips.”</p><footer className="mt-4 text-xs text-[var(--fb-text-muted)]"><strong>Sample Engineering Manager</strong> · Illustrative scenario</footer></blockquote>
