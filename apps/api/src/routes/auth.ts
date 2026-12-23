@@ -307,7 +307,7 @@ authRouter.get("/google", (_req: Request, res: Response) => {
     path: "/api/auth/google",
   });
 
-  const redirectUri = `${env.API_PUBLIC_URL}/api/auth/google/callback`;
+  const redirectUri = `${env.WEB_APP_URL}/api/auth/google/callback`;
   const params = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID,
     redirect_uri: redirectUri,
@@ -344,7 +344,7 @@ authRouter.get("/google/callback", async (req: Request, res: Response, next) => 
         code,
         client_id: env.GOOGLE_CLIENT_ID,
         client_secret: env.GOOGLE_CLIENT_SECRET,
-        redirect_uri: `${env.API_PUBLIC_URL}/api/auth/google/callback`,
+        redirect_uri: `${env.WEB_APP_URL}/api/auth/google/callback`,
         grant_type: "authorization_code",
       }),
     });

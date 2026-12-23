@@ -156,7 +156,7 @@ export function initAutomationWorker() {
   const connection = createRedisConnection();
   if (!connection) {
     console.info(
-      "[flowboard:automation] REDIS_URL not set; automations will execute inline in dev mode."
+      "[flowboard:automation] REDIS_URL not set; automations will execute inline without a durable background queue."
     );
     return;
   }

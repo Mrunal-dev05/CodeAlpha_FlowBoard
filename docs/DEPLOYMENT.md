@@ -15,7 +15,6 @@ This is a hobby/demo deployment profile. It costs $0 within the providers' free 
 2. Review the Blueprint. It creates only one **Free Web Service** (`flowboard-api`); it does not create paid Render Postgres or Redis services.
 3. Set the manual environment values when Render asks:
    - `DATABASE_URL`: Supabase Session Pooler connection string.
-   - `API_PUBLIC_URL`: the public HTTPS URL Render assigns to `flowboard-api`.
    - `SUPABASE_URL`: the Supabase Project URL.
    - `SUPABASE_SERVICE_ROLE_KEY`: the Supabase service-role key.
    - `RESEND_API_KEY`: your Resend API key.
@@ -50,7 +49,10 @@ The CI workflow also runs Chromium-based Playwright checks and the existing Node
 
 ## Optional integrations
 
-- `GEMINI_API_KEY` is required for Gemini-powered AI actions. The application loads without it, but AI requests will not complete until it is configured.\n- Google OAuth is hidden by default. Set `NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED=true` only after configuring the Google client ID/secret and exact callback URL.\n\n## Free-tier constraints
+- `GEMINI_API_KEY` is required for Gemini-powered AI actions. Add it to Render to enable AI features.
+- Google OAuth is hidden by default. To enable it, add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to Render, add `NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED=true` to Vercel, and register `https://codealpha-flowboard-six.vercel.app/api/auth/google/callback` as an authorized redirect URI in Google Cloud. The callback stays on the Vercel domain so the OAuth state cookie is first-party.
+
+## Free-tier constraints
 
 - Render Free API: sleeps after 15 minutes idle, cold-starts on the next request, has an ephemeral filesystem and a monthly instance-hour allowance. No local file/database storage is used.
 - Supabase Free: 500 MB PostgreSQL, 1 GB Storage and automatic pause after a week of low activity. No automatic database backups on the Free plan.
