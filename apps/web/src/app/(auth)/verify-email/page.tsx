@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/api-client";
 
-export default function VerifyEmailPage() {
+function VerifyEmailPageContent() {
   const params = useSearchParams();
   const token = params.get("token") || "";
   const [state, setState] = useState<"loading" | "ok" | "error">("loading");
@@ -49,5 +49,14 @@ export default function VerifyEmailPage() {
         )}
       </div>
     </main>
+  );
+}
+
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense fallback={<main className="min-h-screen bg-[var(--fb-bg)]" />}>
+      <VerifyEmailPageContent />
+    </Suspense>
   );
 }
