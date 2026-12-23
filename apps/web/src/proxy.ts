@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED_PREFIXES = ["/onboarding", "/workspace", "/invite"];
+const PROTECTED_PREFIXES = ["/onboarding", "/workspace"];
 const AUTH_ONLY_PATHS = ["/login", "/register"];
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const hasSession = Boolean(request.cookies.get("fb_session")?.value);
 
@@ -28,7 +28,6 @@ export const config = {
   matcher: [
     "/onboarding/:path*",
     "/workspace/:path*",
-    "/invite/:path*",
     "/login",
     "/register",
   ],
