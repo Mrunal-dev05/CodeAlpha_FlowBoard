@@ -26,7 +26,7 @@ test.describe("Flowboard public experience", () => {
 
   test("primary navigation opens login and registration pages", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Sign in" }).click();
+    await page.getByRole("link", { name: "Sign in" }).first().click();
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
 
