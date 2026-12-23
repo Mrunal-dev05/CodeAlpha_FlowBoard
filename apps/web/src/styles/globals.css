@@ -22,7 +22,7 @@
   --fb-hero-grad: radial-gradient(circle at 18% 12%, rgba(220, 233, 218, 0.65), transparent 45%), radial-gradient(circle at 86% 22%, rgba(168, 189, 165, 0.28), transparent 40%), linear-gradient(180deg, #F7F6F0 0%, #EFEDE3 100%);
 }
 
-.dark {
+[data-theme="dark"] {
   --fb-canvas: #101D18;
   --fb-surface: #162720;
   --fb-surface-muted: #18372C;
