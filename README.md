@@ -3,7 +3,7 @@
 **Where great teams find their flow.**  
 *Plan with clarity. Collaborate with purpose. Deliver with intelligence.*
 
-Flowboard is a production-architected, AI-powered multi-tenant collaborative project management SaaS built with a calm, nature-inspired Scandinavian design system (Light & Dark themes).
+Flowboard is a portfolio/demo-ready, AI-powered collaborative project management application with workspaces, task views, comments, attachments, role-based access, realtime presence, and a calm nature-inspired design system (Light & Dark themes).
 
 ## Architecture Overview
 - **Frontend (`apps/web`)**: Next.js App Router, React, TypeScript, Tailwind CSS, Lucide React, Socket.IO Client — deployed on **Vercel**.
@@ -38,5 +38,8 @@ Demo credentials (created by `db:seed`): `demo@flowboard.app` / `Flowboard2026!`
 - [API & Socket.IO Reference](docs/API_DOCUMENTATION.md)
 - [Security Architecture](docs/SECURITY.md)
 - [Testing Strategy](docs/TESTING.md)
-- [Deployment Guide (Vercel + Render)](docs/DEPLOYMENT.md)
+- [Free-tier Deployment Guide (Vercel + Render + Supabase)](docs/DEPLOYMENT.md)
+
+## Free Demo Hosting Caveat
+The free hosting profile is for portfolio demonstrations and light testing, not production uptime guarantees. Render Free services sleep when idle, Supabase Free projects may pause after inactivity, and the free profile has no durable Redis queue or automated database backups. See the deployment guide before inviting real users.
 - [Changelog](CHANGELOG.md)

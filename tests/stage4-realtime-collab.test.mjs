@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 // Mirror exact Stage 4 mention & storage policy logic
-const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
+const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIMES = new Set([
   "image/png",
   "image/jpeg",
@@ -50,9 +50,10 @@ test("extractMentionHandles parses @mentions cleanly and ignores email addresses
   assert.deepEqual(handles, ["priya", "aarav.m"]);
 });
 
-test("validateAttachmentPolicy allows safe types within 25MB and blocks executables or oversized files", () => {
+test("validateAttachmentPolicy allows safe types within 5MB and blocks executables or oversized files", () => {
   assert.equal(validateAttachmentPolicy("application/pdf", 1024 * 500).ok, true);
   assert.equal(validateAttachmentPolicy("image/png", 2048).ok, true);
+  assert.equal(validateAttachmentPolicy("application/pdf", MAX_ATTACHMENT_BYTES).ok, true);
   assert.equal(validateAttachmentPolicy("application/x-msdownload", 1024).ok, false);
   assert.equal(validateAttachmentPolicy("text/html", 512).ok, false);
   assert.equal(validateAttachmentPolicy("application/pdf", MAX_ATTACHMENT_BYTES + 1).ok, false);

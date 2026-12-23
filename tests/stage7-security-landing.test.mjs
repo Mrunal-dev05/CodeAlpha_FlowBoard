@@ -24,15 +24,18 @@ test("sliding-window rate limiter enforces maxRequests and sets 429 on overflow"
 
 test("CSRF origin guard blocks cross-origin mutations while allowing safe GETs and trusted origin", () => {
   const allowed = "https://flowboard.app";
-  function checkCsrf(method, origin) {
+  function checkCsrf(method, origin, referer) {
     if (["GET", "HEAD", "OPTIONS"].includes(method)) return 200;
-    if (origin && origin !== allowed) return 403;
-    return 200;
+    const requestOrigin = origin || (referer ? new URL(referer).origin : null);
+    return requestOrigin === allowed ? 200 : 403;
   }
   assert.equal(checkCsrf("GET", "https://evil.example"), 200);
   assert.equal(checkCsrf("POST", "https://flowboard.app"), 200);
   assert.equal(checkCsrf("POST", "https://evil.example"), 403);
   assert.equal(checkCsrf("DELETE", "https://evil.example"), 403);
+  assert.equal(checkCsrf("POST", undefined, "https://flowboard.app/settings"), 200);
+  assert.equal(checkCsrf("POST", undefined, "https://evil.example/attack"), 403);
+  assert.equal(checkCsrf("POST", undefined, undefined), 403);
 });
 
 test("Marketing landing page includes exact hero copy, sample testimonial label, and zero internship branding", () => {
@@ -46,6 +49,8 @@ test("Marketing landing page includes exact hero copy, sample testimonial label,
   const serverSrc = fs.readFileSync(path.join(root, "apps/api/src/server.ts"), "utf8");
   assert.ok(serverSrc.includes("authRateLimiter"));
   assert.ok(serverSrc.includes("csrfOriginGuard"));
+  const securitySrc = fs.readFileSync(path.join(root, "apps/api/src/middleware/security.ts"), "utf8");
+  assert.ok(securitySrc.includes("!requestOrigin || requestOrigin !== allowedOrigin"), "unsafe requests without a trusted origin must be blocked");
   assert.ok(fs.existsSync(path.join(root, "vitest.config.ts")));
   assert.ok(fs.existsSync(path.join(root, "playwright.config.ts")));
   assert.ok(fs.existsSync(path.join(root, "e2e/flowboard.spec.ts")));

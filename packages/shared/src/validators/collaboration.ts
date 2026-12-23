@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024; // 25 MB
+export const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024; // 5 MB (standard Supabase signed uploads)
 
 export const ALLOWED_ATTACHMENT_MIME_TYPES = new Set<string>([
   "image/png",
