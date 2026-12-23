@@ -1,0 +1,10 @@
+# FLOWBOARD — 8-Stage Implementation Roadmap
+
+- **Stage 1 (Current — Architecture, Schema & Design System):** Repository audit, monorepo layout (`apps/web`, `apps/api`, `packages/database`, `packages/shared`), 22-model PostgreSQL Prisma schema, nature-inspired Scandinavian design system (Light & Dark tokens), Docker Compose stack.
+- **Stage 2 (Auth, RBAC, Workspaces & Onboarding):** Secure password hashing (`argon2`/`bcryptjs`), `HttpOnly` sessions, email verification, password reset, Google OAuth, multi-tenant workspace CRUD, role-based invitations, and 8-step skippable onboarding wizard.
+- **Stage 3 (Projects, Tasks & 4 Synchronized Views):** Private/workspace projects, milestones, rich tasks (subtasks, dependencies, time tracking, optimistic concurrency `version`), Kanban drag-and-drop, List, Calendar, Timeline/Gantt, saved views, and command palette (`Cmd/Ctrl+K`).
+- **Stage 4 (Collaboration, Socket.IO & Notifications):** Threaded comments, `@mentions`, signed-URL attachments, authorized Socket.IO workspace/project rooms, presence, conflict-handling UI, notification center, and append-only `ActivityLog`.
+- **Stage 5 (Gemini AI Project Intelligence):** Grounded AI Project Manager chat with citations, AI Task Breakdown Generator with editable approval, Meeting Notes → Tasks extractor, rule-based Risk Intelligence engine, and PDF Weekly Reports.
+- **Stage 6 (Workflow Automation, BullMQ & Analytics):** Visual `Trigger → Condition → Action` builder, Redis + BullMQ idempotent workers with retry/execution logs, and live database-driven analytics dashboard (burndown, workload, priority/status breakdowns).
+- **Stage 7 (Security Hardening, Performance & QA):** Rate limiting, Helmet/CORS/CSRF hardening, Redis query caching, Vitest integration tests (including tenant isolation & concurrent edit `409` tests), Playwright E2E suite, and load testing documentation.
+- **Stage 8 (Deployment, CI/CD & Documentation):** GitHub Actions CI, Vercel frontend + Render backend configs, health checks, graceful shutdown, and full portfolio documentation (`README`, `API_DOCUMENTATION`, `SECURITY`, `TESTING`, `DEPLOYMENT`, `CHANGELOG`).

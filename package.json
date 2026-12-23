@@ -1,0 +1,24 @@
+{
+  "name": "flowboard-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FLOWBOARD — AI-Powered Collaborative Project Management SaaS",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=18.18.0",
+    "npm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev:web": "npm --workspace=apps/web run dev",
+    "dev:api": "npm --workspace=apps/api run dev",
+    "build": "npm --workspace=packages/shared run build && npm --workspace=apps/web run build && npm --workspace=apps/api run build",
+    "db:generate": "npm --workspace=packages/database run generate",
+    "db:migrate": "npm --workspace=packages/database run migrate",
+    "db:seed": "npm --workspace=packages/database run seed",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test"
+  }
+}

@@ -1,2 +1,42 @@
-# CodeAlpha_FlowBoard
-AI-Powered Collaborative Project Management SaaS
+# FLOWBOARD
+
+**Where great teams find their flow.**  
+*Plan with clarity. Collaborate with purpose. Deliver with intelligence.*
+
+Flowboard is a production-architected, AI-powered multi-tenant collaborative project management SaaS built with a calm, nature-inspired Scandinavian design system (Light & Dark themes).
+
+## Architecture Overview
+- **Frontend (`apps/web`)**: Next.js App Router, React, TypeScript, Tailwind CSS, Lucide React, Socket.IO Client — deployed on **Vercel**.
+- **Backend (`apps/api`)**: Dedicated Node.js + Express + Socket.IO + BullMQ server with Redis caching, Google Gemini AI integration, and graceful `SIGTERM`/`SIGINT` shutdown — deployed on **Render**.
+- **Database (`packages/database`)**: Normalized 22-model PostgreSQL schema managed via Prisma ORM with composite multi-tenant indexes, soft deletes, and Optimistic Concurrency Control (`Task.version`).
+- **Shared Core (`packages/shared`)**: Design tokens, 5-tier RBAC matrix, Zod schemas, fractional Kanban positioning, BFS dependency cycle detection, deterministic Risk Intelligence Engine, and analytics aggregators.
+
+## Local Quick Start
+```bash
+# 1. Start PostgreSQL 16 and Redis 7
+docker compose up -d
+
+# 2. Install workspace dependencies
+npm install
+
+# 3. Configure environment
+cp apps/api/.env.example apps/api/.env
+
+# 4. Generate Prisma client, migrate, and seed demo workspace
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+
+# 5. Start API (port 4000) and Web (port 3000)
+npm run dev:api
+npm run dev:web
+```
+Demo credentials (created by `db:seed`): `demo@flowboard.app` / `Flowboard2026!`.
+
+## Documentation
+- [Architecture](docs/ARCHITECTURE.md)
+- [API & Socket.IO Reference](docs/API_DOCUMENTATION.md)
+- [Security Architecture](docs/SECURITY.md)
+- [Testing Strategy](docs/TESTING.md)
+- [Deployment Guide (Vercel + Render)](docs/DEPLOYMENT.md)
+- [Changelog](CHANGELOG.md)

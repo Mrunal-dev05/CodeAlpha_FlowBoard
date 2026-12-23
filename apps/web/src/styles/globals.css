@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --fb-canvas: #F7F6F0;
+  --fb-surface: #FFFFFF;
+  --fb-surface-muted: #EFEDE3;
+  --fb-border: #E2E0D5;
+  --fb-text-primary: #29332E;
+  --fb-text-secondary: #54615A;
+  --fb-forest: #244B3B;
+  --fb-forest-deep: #18372C;
+  --fb-sage: #A8BDA5;
+  --fb-mint: #DCE9DA;
+  --fb-teal: #628F85;
+  --fb-earth: #8C735D;
+  --fb-shadow-soft: 0 8px 24px -10px rgba(24, 55, 44, 0.08);
+}
+
+.dark {
+  --fb-canvas: #101D18;
+  --fb-surface: #162720;
+  --fb-surface-muted: #18372C;
+  --fb-border: #264236;
+  --fb-text-primary: #F2F4EF;
+  --fb-text-secondary: #A8BDA5;
+  --fb-forest: #628F85;
+  --fb-forest-deep: #244B3B;
+  --fb-sage: #A8BDA5;
+  --fb-mint: #1E3A2F;
+  --fb-teal: #7AA89E;
+  --fb-earth: #B0957D;
+  --fb-shadow-soft: 0 12px 28px -10px rgba(0, 0, 0, 0.35);
+}
+
+body {
+  background-color: var(--fb-canvas);
+  color: var(--fb-text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Manrope', 'Inter', sans-serif;
+}
+
+.font-editorial {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

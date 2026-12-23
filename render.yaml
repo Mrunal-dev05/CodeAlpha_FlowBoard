@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: flowboard-api
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npm run db:generate && npm --workspace=apps/api run build
+    startCommand: npm --workspace=packages/database run migrate:deploy && npm --workspace=apps/api run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: flowboard-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: flowboard-redis
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: WEB_APP_URL
+        sync: false
+      - key: API_PUBLIC_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+
+  - type: redis
+    name: flowboard-redis
+    plan: starter
+    ipAllowList: []
+
+databases:
+  - name: flowboard-db
+    plan: starter
+    databaseName: flowboard
+    user: flowboard
