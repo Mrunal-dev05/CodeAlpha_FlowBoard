@@ -42,7 +42,7 @@ test.describe("Flowboard public experience", () => {
     await page.getByLabel("Work email").fill("person@example.com");
     await page.getByLabel("Password").fill("incorrect-password");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByRole("alert")).toContainText("Invalid email or password");
+    await expect(page.locator('[role="alert"]').filter({ hasText: "Invalid email or password" })).toBeVisible();
   });
 
   test("unauthenticated visitors to protected routes are redirected to login", async ({ page }) => {
