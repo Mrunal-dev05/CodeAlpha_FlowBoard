@@ -8,8 +8,8 @@
     "packages/*"
   ],
   "engines": {
-    "node": ">=18.18.0",
-    "npm": ">=9.0.0"
+    "node": "22.x",
+    "npm": ">=10.0.0"
   },
   "scripts": {
     "dev:web": "npm --workspace=apps/web run dev",
