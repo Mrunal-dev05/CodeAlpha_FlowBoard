@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Leaf, Lock, Mail } from "lucide-react";
@@ -11,7 +11,7 @@ interface LoginResponse {
   requiresOnboarding: boolean;
 }
 
-export default function LoginPage() {
+function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next");
@@ -153,5 +153,14 @@ export default function LoginPage() {
         </p>
       </div>
     </main>
+  );
+}
+
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<main className="min-h-screen bg-[var(--fb-bg)]" />}>
+      <LoginPageContent />
+    </Suspense>
   );
 }
