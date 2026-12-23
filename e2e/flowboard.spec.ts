@@ -8,7 +8,7 @@ test.describe("Flowboard public experience", () => {
     await page.getByRole("button", { name: "Grounded AI" }).click();
     await expect(page.getByText("Gemini Project Manager · Citation-Grounded Summary")).toBeVisible();
 
-    await page.getByRole("button", { name: "Live Analytics" }).click();
+    await page.getByRole("button", { name: "Analytics Snapshot" }).click();
     await expect(page.getByText("Completion Rate")).toBeVisible();
 
     const root = page.locator("html");
@@ -30,7 +30,9 @@ test.describe("Flowboard public experience", () => {
   });
 
   test("login form shows API errors to the user", async ({ page }) => {
+    let loginRequestOrigin: string | null = null;
     await page.route("**/api/auth/login", async (route) => {
+      loginRequestOrigin = new URL(route.request().url()).origin;
       await route.fulfill({
         status: 401,
         contentType: "application/json",
@@ -43,6 +45,7 @@ test.describe("Flowboard public experience", () => {
     await page.getByLabel("Password").fill("incorrect-password");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.locator('[role="alert"]').filter({ hasText: "Invalid email or password" })).toBeVisible();
+    expect(loginRequestOrigin).toBe(new URL(page.url()).origin);
   });
 
   test("unauthenticated visitors to protected routes are redirected to login", async ({ page }) => {
@@ -69,3 +72,22 @@ test.describe("Flowboard public experience", () => {
     expect(widths.document).toBeLessThanOrEqual(widths.viewport);
   });
 });
+
+  test("Google sign-in stays hidden until OAuth is configured", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.getByText("Google sign-in is not configured for this deployment.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Continue with Google" })).toHaveCount(0);
+    await page.goto("/register");
+    await expect(page.getByText("Google sign-in is not configured for this deployment.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign up with Google" })).toHaveCount(0);
+  });
+
+  test("public auth routes render without client-side exceptions", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    for (const path of ["/login", "/register", "/forgot-password", "/reset-password", "/verify-email", "/invite/accept"]) {
+      await page.goto(path);
+      await expect(page.locator("body")).not.toBeEmpty();
+    }
+    expect(errors).toEqual([]);
+  });

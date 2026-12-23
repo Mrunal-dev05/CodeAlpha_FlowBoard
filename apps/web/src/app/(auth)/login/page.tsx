@@ -4,7 +4,7 @@ import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Leaf, Lock, Mail } from "lucide-react";
-import { API_BASE_URL, ApiError, apiFetch } from "@/lib/api-client";
+import { API_BASE_URL, API_PROXY_ENABLED, GOOGLE_OAUTH_ENABLED, ApiError, apiFetch } from "@/lib/api-client";
 
 interface LoginResponse {
   workspaces: Array<{ slug: string }>;
@@ -138,7 +138,7 @@ function LoginPageContent() {
           <div className="h-px flex-1 bg-[var(--fb-border)]" />
         </div>
 
-        {API_BASE_URL ? (
+        {(API_BASE_URL || API_PROXY_ENABLED) && GOOGLE_OAUTH_ENABLED ? (
           <a
             href={`${API_BASE_URL}/api/auth/google`}
             className="w-full flex items-center justify-center gap-2 rounded-xl border border-[var(--fb-border)] bg-[var(--fb-bg)] hover:bg-[var(--fb-surface-alt)] py-2.5 px-4 text-sm font-medium transition-colors"
@@ -147,7 +147,7 @@ function LoginPageContent() {
           </a>
         ) : (
           <p className="text-center text-xs text-[var(--fb-text-muted)]">
-            Google sign-in will be available when the API is connected.
+            Google sign-in is not configured for this deployment.
           </p>
         )}
 

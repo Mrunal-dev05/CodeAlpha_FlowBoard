@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Leaf } from "lucide-react";
-import { API_BASE_URL, ApiError, apiFetch } from "@/lib/api-client";
+import { API_BASE_URL, API_PROXY_ENABLED, GOOGLE_OAUTH_ENABLED, ApiError, apiFetch } from "@/lib/api-client";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -141,12 +141,18 @@ export default function RegisterPage() {
           <div className="h-px flex-1 bg-[var(--fb-border)]" />
         </div>
 
-        <a
-          href={`${API_BASE_URL}/api/auth/google`}
-          className="w-full flex items-center justify-center gap-2 rounded-xl border border-[var(--fb-border)] bg-[var(--fb-bg)] hover:bg-[var(--fb-surface-alt)] py-2.5 px-4 text-sm font-medium transition-colors"
-        >
-          Sign up with Google
-        </a>
+        {(API_BASE_URL || API_PROXY_ENABLED) && GOOGLE_OAUTH_ENABLED ? (
+          <a
+            href={`${API_BASE_URL}/api/auth/google`}
+            className="w-full flex items-center justify-center gap-2 rounded-xl border border-[var(--fb-border)] bg-[var(--fb-bg)] hover:bg-[var(--fb-surface-alt)] py-2.5 px-4 text-sm font-medium transition-colors"
+          >
+            Sign up with Google
+          </a>
+        ) : (
+          <p className="text-center text-xs text-[var(--fb-text-muted)]">
+            Google sign-in is not configured for this deployment.
+          </p>
+        )}
 
         <p className="mt-6 text-center text-sm text-[var(--fb-text-muted)]">
           Already have an account?{" "}

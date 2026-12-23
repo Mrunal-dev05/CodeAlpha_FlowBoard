@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
-import { API_BASE_URL } from "@/lib/api-client";
+import { API_BASE_URL, API_PROXY_ENABLED } from "@/lib/api-client";
 
 export interface OnlineCollaborator {
   id: string;
@@ -36,13 +36,15 @@ export function useWorkspaceSocket({
   const socketRef = useRef<Socket | null>(null);
 
   useEffect(() => {
-    if (!workspaceId || !API_BASE_URL) {
+    const socketOrigin = API_BASE_URL || (API_PROXY_ENABLED ? window.location.origin : "");
+    if (!workspaceId || !socketOrigin) {
       setConnected(false);
       setOnlineUsers([]);
       return;
     }
 
-    const socket = io(API_BASE_URL, {
+    const socket = io(socketOrigin, {
+      path: "/socket.io",
       withCredentials: true,
       transports: ["websocket", "polling"],
     });
