@@ -3,7 +3,7 @@ services:
     name: flowboard-api
     runtime: node
     plan: free
-    buildCommand: npm install --no-audit --no-fund && npm run db:generate && npm --workspace=apps/api run build
+    buildCommand: npm install --include=dev --no-audit --no-fund && npm run db:generate && npm --workspace=packages/shared run build && npm --workspace=apps/api run build
     startCommand: npm --workspace=packages/database run migrate:deploy && npm --workspace=apps/api run start
     healthCheckPath: /health
     envVars:
