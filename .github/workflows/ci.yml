@@ -26,6 +26,8 @@ jobs:
 
       - name: Validate Prisma schema
         run: npx --workspace=packages/database prisma validate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/flowboard?schema=public
 
       - name: Run automated unit & security test suites
         run: node --test tests/*.test.mjs
