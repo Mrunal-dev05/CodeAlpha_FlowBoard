@@ -19,6 +19,7 @@
   --fb-teal: #628F85;
   --fb-earth: #8C735D;
   --fb-shadow-soft: 0 8px 24px -10px rgba(24, 55, 44, 0.08);
+  --fb-hero-grad: radial-gradient(circle at 18% 12%, rgba(220, 233, 218, 0.65), transparent 45%), radial-gradient(circle at 86% 22%, rgba(168, 189, 165, 0.28), transparent 40%), linear-gradient(180deg, #F7F6F0 0%, #EFEDE3 100%);
 }
 
 .dark {
@@ -35,6 +36,7 @@
   --fb-teal: #7AA89E;
   --fb-earth: #B0957D;
   --fb-shadow-soft: 0 12px 28px -10px rgba(0, 0, 0, 0.35);
+  --fb-hero-grad: radial-gradient(circle at 18% 12%, rgba(36, 75, 59, 0.55), transparent 48%), radial-gradient(circle at 85% 20%, rgba(98, 143, 133, 0.2), transparent 40%), linear-gradient(180deg, #131D19 0%, #182520 100%);
 }
 
 body {

@@ -1,15 +1,21 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Flowboard public experience", () => {
-  test("landing page, preview tabs, and theme switch are usable", async ({ page }) => {
+  test("landing page, interactive preview tabs, and theme switch are usable", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Make space for better work." })).toBeVisible();
+    await expect(page.getByText("Nordik Product Studio")).toBeVisible();
 
-    await page.getByRole("button", { name: "Grounded AI" }).click();
-    await expect(page.getByText("Gemini Project Manager · Citation-Grounded Summary")).toBeVisible();
+    await page.getByRole("tab", { name: "AI Risk Engine" }).click();
+    await expect(page.getByText("Delivery risk score")).toBeVisible();
+    await expect(page.getByText("Illustrative score based on sample task signals.", { exact: false })).toBeVisible();
 
-    await page.getByRole("button", { name: "Analytics Snapshot" }).click();
-    await expect(page.getByText("Completion Rate")).toBeVisible();
+    await page.getByRole("tab", { name: "Automations" }).click();
+    await expect(page.getByText("Urgent task created")).toBeVisible();
+    await expect(page.getByText("Saving and executing rules requires a connected backend.")).toBeVisible();
+
+    await page.getByRole("tab", { name: "Synchronized Board" }).click();
+    await expect(page.getByText("Finalize API schema and OCC guards")).toBeVisible();
 
     const root = page.locator("html");
     await expect(root).toHaveAttribute("data-theme", /^(light|dark)$/);
@@ -20,7 +26,7 @@ test.describe("Flowboard public experience", () => {
 
   test("primary navigation opens login and registration pages", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Sign in" }).first().click();
+    await page.getByRole("link", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
 
@@ -51,7 +57,6 @@ test.describe("Flowboard public experience", () => {
   test("unauthenticated visitors to protected routes are redirected to login", async ({ page }) => {
     await page.goto("/onboarding");
     await expect(page).toHaveURL(/\/login\?next=%2Fonboarding/);
-
     await page.goto("/workspace/demo-workspace");
     await expect(page).toHaveURL(/\/login\?next=/);
   });
@@ -71,7 +76,6 @@ test.describe("Flowboard public experience", () => {
     }));
     expect(widths.document).toBeLessThanOrEqual(widths.viewport);
   });
-});
 
   test("Google sign-in stays hidden until OAuth is configured", async ({ page }) => {
     await page.goto("/login");
@@ -91,3 +95,4 @@ test.describe("Flowboard public experience", () => {
     }
     expect(errors).toEqual([]);
   });
+});
