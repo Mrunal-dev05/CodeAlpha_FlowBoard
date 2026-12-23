@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { AlertTriangle, CheckSquare, Clock, Plus, X } from "lucide-react";
-import { ApiError, apiFetch } from "@/lib/api-client";
+import { ApiError, apiFetch, apiRequest } from "@/lib/api-client";
 import type { TaskItem, TaskPriority } from "@/types/project";
 import { TaskCommentsSection } from "@/components/collaboration/TaskCommentsSection";
 
@@ -53,12 +53,10 @@ export function TaskDetailDrawer({
     setConflictTask(null);
 
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/api/workspaces/${workspaceId}/tasks/${task.id}`,
+      const res = await apiRequest(
+        `/api/workspaces/${workspaceId}/tasks/${task.id}`,
         {
           method: "PATCH",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             expectedVersion: task.version,
             title,
@@ -69,14 +67,14 @@ export function TaskDetailDrawer({
           }),
         }
       );
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.status === 409 && data.serverTask) {
         setConflictTask(data.serverTask as TaskItem);
-        setError(data.error);
+        setError(data.error || "This task changed in another session.");
         return;
       }
       if (!res.ok) {
-        throw new ApiError(data.error || "Update failed", res.status);
+        throw new ApiError(data.error || "Update failed", res.status, data.details);
       }
       onTaskUpdated(data.task as TaskItem);
     } catch (err) {
@@ -105,36 +103,38 @@ export function TaskDetailDrawer({
 
   async function handleToggleSubtask(subtaskId: string, completed: boolean) {
     if (!task) return;
-    await apiFetch(
-      `/api/workspaces/${workspaceId}/tasks/${task.id}/subtasks/${subtaskId}`,
-      {
-        method: "PATCH",
-        body: JSON.stringify({ completed }),
-      }
-    );
-    onTaskUpdated({
-      ...task,
-      subtasks: task.subtasks.map((s) =>
-        s.id === subtaskId ? { ...s, completed } : s
-      ),
-    });
+    setError(null);
+    try {
+      await apiFetch(
+        `/api/workspaces/${workspaceId}/tasks/${task.id}/subtasks/${subtaskId}`,
+        { method: "PATCH", body: JSON.stringify({ completed }) }
+      );
+      onTaskUpdated({
+        ...task,
+        subtasks: task.subtasks.map((s) => s.id === subtaskId ? { ...s, completed } : s),
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update subtask.");
+    }
   }
 
   async function handleLogTime() {
     if (!task) return;
     const minutes = Number(logMinutes);
-    if (!Number.isFinite(minutes) || minutes <= 0) return;
-    const res = await apiFetch<{ timeEntry: TaskItem["timeEntries"][number] }>(
-      `/api/workspaces/${workspaceId}/tasks/${task.id}/time-entries`,
-      {
-        method: "POST",
-        body: JSON.stringify({ minutes }),
-      }
-    );
-    onTaskUpdated({
-      ...task,
-      timeEntries: [res.timeEntry, ...task.timeEntries],
-    });
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440) {
+      setError("Enter a whole number of minutes between 1 and 1,440.");
+      return;
+    }
+    setError(null);
+    try {
+      const res = await apiFetch<{ timeEntry: TaskItem["timeEntries"][number] }>(
+        `/api/workspaces/${workspaceId}/tasks/${task.id}/time-entries`,
+        { method: "POST", body: JSON.stringify({ minutes }) }
+      );
+      onTaskUpdated({ ...task, timeEntries: [res.timeEntry, ...task.timeEntries] });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not log time.");
+    }
   }
 
   return (
