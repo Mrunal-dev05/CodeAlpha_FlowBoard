@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/api-client";
 
-export default function AcceptInvitePage() {
+function AcceptInvitePageContent() {
   const router = useRouter();
   const params = useSearchParams();
   const token = params.get("token") || "";
@@ -48,5 +48,14 @@ export default function AcceptInvitePage() {
         )}
       </div>
     </main>
+  );
+}
+
+
+export default function AcceptInvitePage() {
+  return (
+    <Suspense fallback={<main className="min-h-screen bg-[var(--fb-bg)]" />}>
+      <AcceptInvitePageContent />
+    </Suspense>
   );
 }
