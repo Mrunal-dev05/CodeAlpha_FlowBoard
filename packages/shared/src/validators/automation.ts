@@ -47,5 +47,5 @@ export const dispatchAutomationEventSchema = z.object({
   trigger: automationTriggerSchema,
   projectId: z.string().min(1).optional(),
   resourceId: z.string().min(1),
-  payload: z.record(z.unknown()).default({}),
+  payload: z.record(z.string(), z.unknown()).default({}),
 });
