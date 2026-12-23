@@ -33,7 +33,7 @@ function LoginPageContent() {
         body: JSON.stringify({ email, password }),
       });
 
-      if (nextPath && nextPath.startsWith("/")) {
+      if (nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")) {
         router.push(nextPath);
       } else if (data.requiresOnboarding || data.workspaces.length === 0) {
         router.push("/onboarding");
@@ -138,12 +138,18 @@ function LoginPageContent() {
           <div className="h-px flex-1 bg-[var(--fb-border)]" />
         </div>
 
-        <a
-          href={`${API_BASE_URL}/api/auth/google`}
-          className="w-full flex items-center justify-center gap-2 rounded-xl border border-[var(--fb-border)] bg-[var(--fb-bg)] hover:bg-[var(--fb-surface-alt)] py-2.5 px-4 text-sm font-medium transition-colors"
-        >
-          Continue with Google
-        </a>
+        {API_BASE_URL ? (
+          <a
+            href={`${API_BASE_URL}/api/auth/google`}
+            className="w-full flex items-center justify-center gap-2 rounded-xl border border-[var(--fb-border)] bg-[var(--fb-bg)] hover:bg-[var(--fb-surface-alt)] py-2.5 px-4 text-sm font-medium transition-colors"
+          >
+            Continue with Google
+          </a>
+        ) : (
+          <p className="text-center text-xs text-[var(--fb-text-muted)]">
+            Google sign-in will be available when the API is connected.
+          </p>
+        )}
 
         <p className="mt-6 text-center text-sm text-[var(--fb-text-muted)]">
           New to Flowboard?{" "}

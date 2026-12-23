@@ -14,7 +14,7 @@ import {
   Settings,
   Sun,
 } from "lucide-react";
-import { apiFetch } from "@/lib/api-client";
+import { apiFetch, apiRequest } from "@/lib/api-client";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import {
   WorkspaceSwitcher,
@@ -60,6 +60,7 @@ export default function WorkspaceDashboardPage() {
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [newTaskStatus, setNewTaskStatus] = useState("Backlog");
   const [showNewTaskForm, setShowNewTaskForm] = useState(false);
+  const [pageError, setPageError] = useState<string | null>(null);
 
   // Global Cmd/Ctrl+K shortcut
   useEffect(() => {
@@ -74,6 +75,7 @@ export default function WorkspaceDashboardPage() {
   }, []);
 
   const loadWorkspaceData = useCallback(async () => {
+    setPageError(null);
     const me = await apiFetch<{ workspaces: WorkspaceSummary[] }>("/api/auth/me");
     setWorkspaces(me.workspaces);
     const current = me.workspaces.find((w) => w.slug === params.slug);
@@ -91,13 +93,19 @@ export default function WorkspaceDashboardPage() {
     ]);
     setProjects(projRes.projects);
     setTasks(taskRes.tasks);
-    if (!activeProjectId && projRes.projects.length > 0) {
-      setActiveProjectId(projRes.projects[0].id);
+    if (!projRes.projects.some((project) => project.id === activeProjectId)) {
+      setActiveProjectId(projRes.projects[0]?.id ?? null);
     }
   }, [params.slug, router, activeProjectId]);
 
   useEffect(() => {
-    loadWorkspaceData().catch(() => {});
+    let cancelled = false;
+    loadWorkspaceData().catch((err) => {
+      if (!cancelled) {
+        setPageError(err instanceof Error ? err.message : "Could not load this workspace.");
+      }
+    });
+    return () => { cancelled = true; };
   }, [loadWorkspaceData]);
 
   const activeProject = useMemo(
@@ -135,20 +143,25 @@ export default function WorkspaceDashboardPage() {
   async function handleCreateTask(e: React.FormEvent) {
     e.preventDefault();
     if (!workspaceId || !activeProjectId || !newTaskTitle.trim()) return;
-    const res = await apiFetch<{ task: TaskItem }>(
-      `/api/workspaces/${workspaceId}/tasks`,
-      {
-        method: "POST",
-        body: JSON.stringify({
-          projectId: activeProjectId,
-          title: newTaskTitle.trim(),
-          status: newTaskStatus,
-        }),
-      }
-    );
-    setTasks((prev) => [...prev, res.task]);
-    setNewTaskTitle("");
-    setShowNewTaskForm(false);
+    setPageError(null);
+    try {
+      const res = await apiFetch<{ task: TaskItem }>(
+        `/api/workspaces/${workspaceId}/tasks`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            projectId: activeProjectId,
+            title: newTaskTitle.trim(),
+            status: newTaskStatus,
+          }),
+        }
+      );
+      setTasks((prev) => [...prev, res.task]);
+      setNewTaskTitle("");
+      setShowNewTaskForm(false);
+    } catch (err) {
+      setPageError(err instanceof Error ? err.message : "Could not create task.");
+    }
   }
 
   async function handleMoveTask(
@@ -157,25 +170,32 @@ export default function WorkspaceDashboardPage() {
     targetPosition: number
   ) {
     if (!workspaceId) return;
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/api/workspaces/${workspaceId}/tasks/${task.id}/reorder`,
-      {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          expectedVersion: task.version,
-          status: targetStatus,
-          position: targetPosition,
-        }),
-      }
-    );
-    const data = await res.json();
-    const freshTask: TaskItem | undefined = data.task || data.serverTask;
-    if (freshTask) {
-      setTasks((prev) =>
-        prev.map((t) => (t.id === freshTask.id ? freshTask : t))
+    setPageError(null);
+    try {
+      const res = await apiRequest(
+        `/api/workspaces/${workspaceId}/tasks/${task.id}/reorder`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            expectedVersion: task.version,
+            status: targetStatus,
+            position: targetPosition,
+          }),
+        }
       );
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 409 && data.serverTask) {
+        setTasks((prev) => prev.map((item) => item.id === task.id ? data.serverTask : item));
+        setPageError(data.error || "This task changed elsewhere. The latest version has been loaded.");
+        return;
+      }
+      if (!res.ok) throw new Error(data.error || "Could not move task.");
+      const freshTask: TaskItem | undefined = data.task;
+      if (freshTask) {
+        setTasks((prev) => prev.map((item) => item.id === freshTask.id ? freshTask : item));
+      }
+    } catch (err) {
+      setPageError(err instanceof Error ? err.message : "Could not move task.");
     }
   }
 
@@ -248,7 +268,13 @@ export default function WorkspaceDashboardPage() {
         </div>
       </aside>
 
-      <main className="flex-1 p-6 space-y-5 overflow-x-hidden">
+      <main className="min-w-0 flex-1 p-6 space-y-5 overflow-x-hidden">
+        {pageError && (
+          <div role="alert" className="flex items-start justify-between gap-3 rounded-xl border border-red-300/60 bg-red-50/80 dark:bg-red-950/30 px-4 py-3 text-sm text-red-700 dark:text-red-300">
+            <span>{pageError}</span>
+            <button type="button" onClick={() => loadWorkspaceData().catch((err) => setPageError(err instanceof Error ? err.message : "Retry failed."))} className="shrink-0 font-semibold underline">Retry</button>
+          </div>
+        )}
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="font-heading text-2xl font-semibold">

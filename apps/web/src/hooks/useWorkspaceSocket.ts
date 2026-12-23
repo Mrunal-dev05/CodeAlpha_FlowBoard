@@ -36,7 +36,11 @@ export function useWorkspaceSocket({
   const socketRef = useRef<Socket | null>(null);
 
   useEffect(() => {
-    if (!workspaceId) return;
+    if (!workspaceId || !API_BASE_URL) {
+      setConnected(false);
+      setOnlineUsers([]);
+      return;
+    }
 
     const socket = io(API_BASE_URL, {
       withCredentials: true,
@@ -59,6 +63,11 @@ export function useWorkspaceSocket({
 
     socket.on("disconnect", () => {
       setConnected(false);
+      setOnlineUsers([]);
+    });
+    socket.on("connect_error", () => {
+      setConnected(false);
+      setOnlineUsers([]);
     });
 
     socket.on(
