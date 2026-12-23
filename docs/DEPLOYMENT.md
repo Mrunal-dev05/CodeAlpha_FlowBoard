@@ -48,7 +48,9 @@ This is a hobby/demo deployment profile. It costs $0 within the providers' free 
 
 The CI workflow also runs Chromium-based Playwright checks and the existing Node unit/security suite on every push to `main`. These browser tests cover the public/auth experience and proxy-mode request routing; they do not replace live database-backed acceptance tests after provider credentials are configured.
 
-## Optional integrations\n\n- `GEMINI_API_KEY` is required for Gemini-powered AI actions. The application loads without it, but AI requests will not complete until it is configured.\n- Google OAuth is hidden by default. Set `NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED=true` only after configuring the Google client ID/secret and exact callback URL.\n\n## Free-tier constraints
+## Optional integrations
+
+- `GEMINI_API_KEY` is required for Gemini-powered AI actions. The application loads without it, but AI requests will not complete until it is configured.\n- Google OAuth is hidden by default. Set `NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED=true` only after configuring the Google client ID/secret and exact callback URL.\n\n## Free-tier constraints
 
 - Render Free API: sleeps after 15 minutes idle, cold-starts on the next request, has an ephemeral filesystem and a monthly instance-hour allowance. No local file/database storage is used.
 - Supabase Free: 500 MB PostgreSQL, 1 GB Storage and automatic pause after a week of low activity. No automatic database backups on the Free plan.

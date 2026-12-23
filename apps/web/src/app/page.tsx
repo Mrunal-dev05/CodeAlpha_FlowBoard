@@ -211,7 +211,8 @@ export default function MarketingHomePage() {
           )}
 
           {previewTab === "analytics" && (
-            <div className="grid grid-cols-3 gap-3 text-center">\n              <p className="col-span-3 text-xs text-[var(--fb-text-muted)]">Illustrative sample data, not connected to a live workspace.</p>
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <p className="col-span-3 text-xs text-[var(--fb-text-muted)]">Illustrative sample data, not connected to a live workspace.</p>
               {[
                 ["Completion Rate", "84%"],
                 ["Active Blockers", "0"],
