@@ -34,7 +34,7 @@ test("buildAutomationIdempotencyKey is deterministic per rule, resource, and tim
 });
 
 test("Stage 6 BullMQ worker, automation/analytics routes, and UI components are wired", () => {
-  const root = path.resolve(process.cwd(), "artifacts/file_generation/ttl=63d/intermediate/flowboard-saas");
+  const root = process.cwd();
   const required = [
     "packages/shared/src/validators/automation.ts",
     "packages/shared/src/automation-engine.ts",

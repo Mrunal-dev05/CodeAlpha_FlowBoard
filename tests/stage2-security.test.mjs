@@ -114,7 +114,7 @@ test("RBAC prevents privilege escalation and protects the last workspace OWNER",
 });
 
 test("Stage 2 monorepo files and JSON manifests are well-formed", () => {
-  const root = path.resolve(process.cwd(), "artifacts/file_generation/ttl=63d/intermediate/flowboard-saas");
+  const root = process.cwd();
   const jsonFiles = [
     "package.json",
     "packages/database/package.json",

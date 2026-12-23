@@ -36,7 +36,7 @@ test("CSRF origin guard blocks cross-origin mutations while allowing safe GETs a
 });
 
 test("Marketing landing page includes exact hero copy, sample testimonial label, and zero internship branding", () => {
-  const root = path.resolve(process.cwd(), "artifacts/file_generation/ttl=63d/intermediate/flowboard-saas");
+  const root = process.cwd();
   const pageSrc = fs.readFileSync(path.join(root, "apps/web/src/app/page.tsx"), "utf8");
   assert.ok(pageSrc.includes("Make space for better work."));
   assert.ok(pageSrc.includes("Where great teams find their flow."));

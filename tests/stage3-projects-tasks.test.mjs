@@ -105,7 +105,7 @@ test("Optimistic Concurrency Control (OCC) rejects stale expectedVersion with 40
 });
 
 test("Stage 3 routes and 4 synchronized view components exist and are wired", () => {
-  const root = path.resolve(process.cwd(), "artifacts/file_generation/ttl=63d/intermediate/flowboard-saas");
+  const root = process.cwd();
   const requiredFiles = [
     "packages/shared/src/validators/project.ts",
     "packages/shared/src/task-utils.ts",

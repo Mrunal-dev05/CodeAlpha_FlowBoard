@@ -80,7 +80,7 @@ test("evaluateProjectRisk escalates to CRITICAL when multiple overdue, blocked, 
 });
 
 test("Stage 5 Gemini client, AI routes, and UI components are wired cleanly", () => {
-  const root = path.resolve(process.cwd(), "artifacts/file_generation/ttl=63d/intermediate/flowboard-saas");
+  const root = process.cwd();
   const required = [
     "packages/shared/src/risk-engine.ts",
     "packages/shared/src/validators/ai.ts",

@@ -90,7 +90,7 @@ test("multi-tab presence tracker deduplicates users and cleans up only on last t
 });
 
 test("Stage 4 Socket.IO, collaboration routes, and schema column names are aligned", () => {
-  const root = path.resolve(process.cwd(), "artifacts/file_generation/ttl=63d/intermediate/flowboard-saas");
+  const root = process.cwd();
   const required = [
     "apps/api/src/realtime/socket.ts",
     "apps/api/src/lib/storage.ts",

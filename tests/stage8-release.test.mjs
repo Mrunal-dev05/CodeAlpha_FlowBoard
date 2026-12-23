@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 test("Stage 8 deployment configs, CI workflow, graceful shutdown, seed, and docs exist and are valid", () => {
-  const root = path.resolve(process.cwd(), "artifacts/file_generation/ttl=63d/intermediate/flowboard-saas");
+  const root = process.cwd();
   const required = [
     "vercel.json",
     "render.yaml",
