@@ -20,11 +20,14 @@ const transporter =
 
 export async function sendMail(payload: MailPayload): Promise<void> {
   if (!transporter) {
-    if (env.NODE_ENV !== "production") {
-      console.info(
-        `[flowboard:mail:dev] to=${payload.to} subject="${payload.subject}"\n${payload.text}`
+    if (env.NODE_ENV === "production") {
+      throw new Error(
+        "SMTP is not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS before enabling email workflows."
       );
     }
+    console.info(
+      `[flowboard:mail:dev] to=${payload.to} subject="${payload.subject}"\n${payload.text}`
+    );
     return;
   }
 

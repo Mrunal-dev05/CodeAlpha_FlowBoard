@@ -41,7 +41,7 @@ services:
       - key: SMTP_PASS
         sync: false
       - key: SMTP_FROM
-        value: "Flowboard <no-reply@flowboard.app>"
+        sync: false
 
   - type: redis
     name: flowboard-redis
