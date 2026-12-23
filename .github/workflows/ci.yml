@@ -37,6 +37,9 @@ jobs:
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/flowboard?schema=public
 
+      - name: Generate initial migration SQL
+        run: npm --workspace=packages/database exec -- prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script
+
       - name: Run automated unit & security test suites
         run: node --test tests/*.test.mjs
 
