@@ -1,5 +1,8 @@
+const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+  configuredApiUrl ||
+  (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
 
 export class ApiError extends Error {
   status: number;
@@ -20,6 +23,13 @@ export async function apiFetch<T>(
   path: string,
   init: RequestInit = {}
 ): Promise<T> {
+  if (!API_BASE_URL) {
+    throw new ApiError(
+      "Flowboard API is not connected yet. Configure NEXT_PUBLIC_API_URL in the Vercel project.",
+      503
+    );
+  }
+
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     credentials: "include",
