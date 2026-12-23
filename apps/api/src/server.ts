@@ -36,14 +36,18 @@ app.use(
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
-app.get("/health", (_req: Request, res: Response) => {
+const healthHandler = (_req: Request, res: Response) => {
   res.json({
     status: "ok",
     service: "flowboard-api",
     realtime: "socket.io",
     timestamp: new Date().toISOString(),
   });
-});
+};
+
+// Render probes the direct API origin at /health. The Vercel same-origin
+// proxy forwards /api/health, so expose both paths before API auth/CSRF guards.
+app.get(["/health", "/api/health"], healthHandler);
 
 app.use("/api", apiRateLimiter);
 app.use("/api", csrfOriginGuard);
