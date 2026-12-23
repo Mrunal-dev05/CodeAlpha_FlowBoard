@@ -18,11 +18,91 @@ export function buildStorageKey(
   return `workspaces/${workspaceId}/tasks/${taskId}/${unique}-${sanitizeFileName(fileName)}`;
 }
 
-/**
- * Creates a short-lived HMAC-SHA256 signed upload or download URL.
- * When S3/R2 credentials are configured, this adapter can swap in
- * @aws-sdk/s3-request-presigner while preserving the exact response contract.
- */
+function storageConfig() {
+  const baseUrl = env.SUPABASE_URL.replace(/\/+$/, "");
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!baseUrl || !key) {
+    throw new Error(
+      "File storage is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY."
+    );
+  }
+  return { baseUrl, key, bucket: env.SUPABASE_STORAGE_BUCKET };
+}
+
+function encodeStoragePath(path: string): string {
+  return path.split("/").map(encodeURIComponent).join("/");
+}
+
+async function storageRequest<T>(
+  path: string,
+  init: RequestInit
+): Promise<T> {
+  const { baseUrl, key } = storageConfig();
+  const response = await fetch(`${baseUrl}/storage/v1${path}`, {
+    ...init,
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...init.headers,
+    },
+  });
+  const payload = await response.json().catch(() => ({})) as Record<string, unknown>;
+  if (!response.ok) {
+    const message =
+      typeof payload.message === "string"
+        ? payload.message
+        : typeof payload.error === "string"
+          ? payload.error
+          : "Supabase Storage request failed";
+    throw new Error(`Storage error (${response.status}): ${message}`);
+  }
+  return payload as T;
+}
+
+export async function createSupabaseSignedUploadUrl(storageKey: string): Promise<{
+  uploadUrl: string;
+  expiresIn: number;
+}> {
+  const { baseUrl, bucket } = storageConfig();
+  const path = encodeStoragePath(storageKey);
+  const endpoint = `/object/upload/sign/${encodeURIComponent(bucket)}/${path}`;
+  const payload = await storageRequest<{ token?: string }>(endpoint, {
+    method: "POST",
+    headers: { "x-upsert": "false" },
+  });
+  if (!payload.token) {
+    throw new Error("Supabase Storage did not return an upload token.");
+  }
+  return {
+    uploadUrl: `${baseUrl}/storage/v1${endpoint}?token=${encodeURIComponent(payload.token)}`,
+    expiresIn: 2 * 60 * 60,
+  };
+}
+
+export async function createSupabaseSignedDownloadUrl(
+  storageKey: string,
+  expiresIn = 300
+): Promise<string> {
+  const { baseUrl, bucket } = storageConfig();
+  const path = encodeStoragePath(storageKey);
+  const payload = await storageRequest<{ signedURL?: string; signedUrl?: string }>(
+    `/object/sign/${encodeURIComponent(bucket)}/${path}`,
+    {
+      method: "POST",
+      body: JSON.stringify({ expiresIn }),
+    }
+  );
+  const signedUrl = payload.signedURL || payload.signedUrl;
+  if (!signedUrl) {
+    throw new Error("Supabase Storage did not return a download URL.");
+  }
+  if (/^https?:\/\//i.test(signedUrl)) return signedUrl;
+  if (signedUrl.startsWith("/storage/v1/")) return `${baseUrl}${signedUrl}`;
+  return `${baseUrl}/storage/v1${signedUrl.startsWith("/") ? signedUrl : `/${signedUrl}`}`;
+}
+
+/** Kept as a deterministic signing helper for unit tests and local tooling. */
 export function createSignedStorageUrl(params: {
   storageKey: string;
   action: "upload" | "download";
@@ -37,13 +117,8 @@ export function createSignedStorageUrl(params: {
     .createHmac("sha256", signingSecret)
     .update(canonical)
     .digest("hex");
-
-  const base =
-    process.env.STORAGE_PUBLIC_BASE_URL || `${env.API_PUBLIC_URL}/api/storage`;
-  const url = `${base}/${params.action}?key=${encodeURIComponent(
-    params.storageKey
-  )}&exp=${exp}&sig=${signature}`;
-
+  const base = process.env.STORAGE_PUBLIC_BASE_URL || `${env.API_PUBLIC_URL}/api/storage`;
+  const url = `${base}/${params.action}?key=${encodeURIComponent(params.storageKey)}&exp=${exp}&sig=${signature}`;
   return {
     url,
     expiresAt: new Date(exp * 1000).toISOString(),
@@ -66,7 +141,6 @@ export function verifySignedStorageUrl(params: {
     .createHmac("sha256", signingSecret)
     .update(`${params.action}:${params.storageKey}:${params.exp}`)
     .digest("hex");
-
   const actualBuf = Buffer.from(params.sig);
   const expectedBuf = Buffer.from(expected);
   if (actualBuf.length !== expectedBuf.length) return false;

@@ -8,7 +8,11 @@ import {
   updateCommentSchema,
   validateAttachmentPolicy,
 } from "@flowboard/shared";
-import { buildStorageKey, createSignedStorageUrl } from "../lib/storage";
+import {
+  buildStorageKey,
+  createSupabaseSignedDownloadUrl,
+  createSupabaseSignedUploadUrl,
+} from "../lib/storage";
 import { requireAuth, requireWorkspacePermission } from "../middleware/auth";
 import { emitUserNotification, emitWorkspaceEvent } from "../realtime/socket";
 
@@ -96,6 +100,21 @@ collaborationRouter.post(
           .map((u) => ({ id: u.id, name: u.name }));
       }
 
+      if (input.parentId) {
+        const parent = await prisma.comment.findFirst({
+          where: {
+            id: input.parentId,
+            taskId,
+            deletedAt: null,
+          },
+          select: { id: true },
+        });
+        if (!parent) {
+          res.status(404).json({ error: "Reply target not found on this task" });
+          return;
+        }
+      }
+
       const mentionIds = mentionedUsers.map((u) => u.id);
 
       const comment = await prisma.$transaction(async (tx) => {
@@ -158,9 +177,17 @@ collaborationRouter.patch(
     try {
       const { body } = updateCommentSchema.parse(req.body);
       const commentId = String(req.params.commentId);
+      const taskId = String(req.params.taskId);
+      const { workspaceId } = req.workspaceContext!;
 
       const existing = await prisma.comment.findFirst({
-        where: { id: commentId, authorId: req.user!.id, deletedAt: null },
+        where: {
+          id: commentId,
+          taskId,
+          authorId: req.user!.id,
+          deletedAt: null,
+          task: { workspaceId, deletedAt: null },
+        },
         select: { id: true },
       });
       if (!existing) {
@@ -186,13 +213,16 @@ collaborationRouter.delete(
   async (req: Request, res: Response, next) => {
     try {
       const commentId = String(req.params.commentId);
-      const { role } = req.workspaceContext!;
+      const taskId = String(req.params.taskId);
+      const { workspaceId, role } = req.workspaceContext!;
       const isModerator = role === "OWNER" || role === "ADMIN";
 
       const result = await prisma.comment.updateMany({
         where: {
           id: commentId,
+          taskId,
           deletedAt: null,
+          task: { workspaceId, deletedAt: null },
           ...(isModerator ? {} : { authorId: req.user!.id }),
         },
         data: { deletedAt: new Date() },
@@ -224,17 +254,21 @@ collaborationRouter.post(
 
       const { workspaceId } = req.workspaceContext!;
       const taskId = String(req.params.taskId);
-      const storageKey = buildStorageKey(workspaceId, taskId, input.fileName);
-      const signed = createSignedStorageUrl({
-        storageKey,
-        action: "upload",
-        ttlSeconds: 300,
+      const task = await prisma.task.findFirst({
+        where: { id: taskId, workspaceId, deletedAt: null },
+        select: { id: true },
       });
+      if (!task) {
+        res.status(404).json({ error: "Task not found" });
+        return;
+      }
 
+      const storageKey = buildStorageKey(workspaceId, taskId, input.fileName);
+      const signed = await createSupabaseSignedUploadUrl(storageKey);
       res.json({
         storageKey,
-        uploadUrl: signed.url,
-        expiresAt: signed.expiresAt,
+        uploadUrl: signed.uploadUrl,
+        expiresIn: signed.expiresIn,
       });
     } catch (err) {
       next(err);
@@ -251,11 +285,21 @@ collaborationRouter.post(
       const { workspaceId } = req.workspaceContext!;
       const taskId = String(req.params.taskId);
 
+      const task = await prisma.task.findFirst({
+        where: { id: taskId, workspaceId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!task) {
+        res.status(404).json({ error: "Task not found" });
+        return;
+      }
       if (!input.storageKey.startsWith(`workspaces/${workspaceId}/tasks/${taskId}/`)) {
         res.status(403).json({ error: "Storage key does not match workspace/task scope" });
         return;
       }
 
+      // A signed download URL can only be minted once the object exists in the private bucket.
+      await createSupabaseSignedDownloadUrl(input.storageKey, 300);
       const attachment = await prisma.attachment.create({
         data: {
           taskId,
@@ -277,6 +321,33 @@ collaborationRouter.post(
 );
 
 collaborationRouter.get(
+  "/:workspaceId/tasks/:taskId/attachments",
+  requireWorkspacePermission("task:read"),
+  async (req: Request, res: Response, next) => {
+    try {
+      const { workspaceId } = req.workspaceContext!;
+      const taskId = String(req.params.taskId);
+      const task = await prisma.task.findFirst({
+        where: { id: taskId, workspaceId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!task) {
+        res.status(404).json({ error: "Task not found" });
+        return;
+      }
+      const attachments = await prisma.attachment.findMany({
+        where: { taskId, task: { workspaceId, deletedAt: null } },
+        include: { uploader: { select: { id: true, name: true } } },
+        orderBy: { createdAt: "desc" },
+      });
+      res.json({ attachments });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+collaborationRouter.get(
   "/:workspaceId/tasks/:taskId/attachments/:attachmentId/download-url",
   requireWorkspacePermission("task:read"),
   async (req: Request, res: Response, next) => {
@@ -284,25 +355,25 @@ collaborationRouter.get(
       const { workspaceId } = req.workspaceContext!;
       const taskId = String(req.params.taskId);
       const attachmentId = String(req.params.attachmentId);
-
       const attachment = await prisma.attachment.findFirst({
-        where: { id: attachmentId, taskId, task: { workspaceId, deletedAt: null } },
+        where: {
+          id: attachmentId,
+          taskId,
+          task: { workspaceId, deletedAt: null },
+        },
       });
       if (!attachment) {
         res.status(404).json({ error: "Attachment not found" });
         return;
       }
-
-      const signed = createSignedStorageUrl({
-        storageKey: attachment.storageKey,
-        action: "download",
-        ttlSeconds: 300,
-      });
-
+      const downloadUrl = await createSupabaseSignedDownloadUrl(
+        attachment.storageKey,
+        300
+      );
       res.json({
         fileName: attachment.fileName,
-        downloadUrl: signed.url,
-        expiresAt: signed.expiresAt,
+        downloadUrl,
+        expiresIn: 300,
       });
     } catch (err) {
       next(err);

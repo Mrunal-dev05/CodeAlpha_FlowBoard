@@ -12,11 +12,18 @@ export function createRateLimiter(options: {
   keyPrefix: string;
 }) {
   const store = new Map<string, Bucket>();
+  let lastCleanupAt = 0;
 
   return (req: Request, res: Response, next: NextFunction): void => {
     const ip = req.ip || req.socket.remoteAddress || "unknown";
     const key = `${options.keyPrefix}:${ip}`;
     const now = Date.now();
+    if (now - lastCleanupAt >= options.windowMs) {
+      for (const [storedKey, bucket] of store) {
+        if (bucket.resetAt <= now) store.delete(storedKey);
+      }
+      lastCleanupAt = now;
+    }
     const existing = store.get(key);
 
     if (!existing || existing.resetAt <= now) {
@@ -78,21 +85,23 @@ export function csrfOriginGuard(
   const origin = req.headers.origin;
   const referer = req.headers.referer;
   const allowedOrigin = new URL(env.WEB_APP_URL).origin;
+  let requestOrigin: string | null = null;
 
-  if (origin && origin !== allowedOrigin) {
-    res.status(403).json({ error: "Cross-origin request blocked by CSRF policy" });
-    return;
-  }
-  if (!origin && referer) {
+  if (origin) {
+    requestOrigin = origin;
+  } else if (referer) {
     try {
-      if (new URL(referer).origin !== allowedOrigin) {
-        res.status(403).json({ error: "Cross-origin referer blocked by CSRF policy" });
-        return;
-      }
+      requestOrigin = new URL(referer).origin;
     } catch {
       res.status(403).json({ error: "Invalid referer header" });
       return;
     }
+  }
+
+  // Cookie-authenticated mutations must identify their browser origin.
+  if (!requestOrigin || requestOrigin !== allowedOrigin) {
+    res.status(403).json({ error: "Request origin rejected by CSRF policy" });
+    return;
   }
 
   next();

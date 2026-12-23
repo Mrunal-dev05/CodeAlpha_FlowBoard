@@ -19,10 +19,32 @@ const transporter =
     : null;
 
 export async function sendMail(payload: MailPayload): Promise<void> {
+  if (env.RESEND_API_KEY) {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: env.SMTP_FROM,
+        to: [payload.to],
+        subject: payload.subject,
+        text: payload.text,
+        html: payload.html,
+      }),
+    });
+    if (!response.ok) {
+      const message = await response.text().catch(() => "");
+      throw new Error(`Resend email request failed (${response.status}): ${message.slice(0, 300)}`);
+    }
+    return;
+  }
+
   if (!transporter) {
     if (env.NODE_ENV === "production") {
       throw new Error(
-        "SMTP is not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS before enabling email workflows."
+        "Email delivery is not configured. Set RESEND_API_KEY (recommended for Render Free) or SMTP credentials."
       );
     }
     console.info(
