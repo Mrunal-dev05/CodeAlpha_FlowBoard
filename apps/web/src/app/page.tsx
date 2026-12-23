@@ -214,7 +214,7 @@ export default function MarketingHomePage() {
           <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-2 lg:gap-14 lg:py-24">
             <div className="space-y-6">
               <span className="inline-flex items-center gap-2 rounded-full border border-sage/70 bg-mint/60 px-3.5 py-1.5 text-xs font-semibold text-forest dark:bg-forest/50 dark:text-mint"><Sparkles className="h-3.5 w-3.5" /> Where great teams find their flow.</span>
-              <h1 className="max-w-xl font-editorial text-5xl leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">Make space for <span className="italic text-forest dark:text-sage">better</span> work.</h1>
+              <h1 aria-label="Make space for better work." className="max-w-xl font-editorial text-5xl leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">Make space for <span className="italic text-forest dark:text-sage">better</span> work.</h1>
               <p className="max-w-xl text-base leading-relaxed text-[var(--fb-text-muted)] sm:text-lg">Bring projects, people, and ideas into one thoughtful workspace. Replace scattered updates with shared context, clear ownership, and calmer delivery.</p>
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link href="/register" className="inline-flex items-center gap-2 rounded-xl bg-forest px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-forest-deep">Get started free <ArrowRight className="h-4 w-4" /></Link>
